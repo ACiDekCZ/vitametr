@@ -8,7 +8,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+# Staging build: network-first SW + per-build cache id, so redeploys are always
+# picked up on the next open (no stale shell hiding a fix under test).
+RUN npm run build:staging
 
 FROM nginx:1.27-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
