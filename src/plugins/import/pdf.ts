@@ -20,8 +20,45 @@ interface PdfTextItem {
   transform: number[];
 }
 
+/**
+ * Safari/iOS does not implement async iteration of a ReadableStream
+ * (`ReadableStream.prototype[Symbol.asyncIterator]`), which pdf.js relies on in
+ * `getTextContent` — without it the import dies with "undefined is not a function
+ * (near '…value of readableStream…')". Install a minimal, spec-shaped polyfill
+ * once, before pdf.js runs.
+ */
+function ensureReadableStreamAsyncIterator(): void {
+  const proto: unknown = typeof ReadableStream !== 'undefined' ? ReadableStream.prototype : undefined;
+  if (!proto || Symbol.asyncIterator in (proto as object)) return;
+  async function* iterate(this: ReadableStream): AsyncGenerator<unknown> {
+    const reader = this.getReader();
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return;
+        yield value;
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+  Object.defineProperty(proto as object, Symbol.asyncIterator, {
+    value: iterate,
+    writable: true,
+    configurable: true,
+  });
+  if (!('values' in (proto as object))) {
+    Object.defineProperty(proto as object, 'values', {
+      value: iterate,
+      writable: true,
+      configurable: true,
+    });
+  }
+}
+
 /** Reconstruct text lines from a PDF, ordering by vertical then horizontal position. */
 async function extractLines(file: File, password?: string): Promise<string[]> {
+  ensureReadableStreamAsyncIterator();
   // The LEGACY build ships polyfills (Promise.withResolvers, structuredClone, …)
   // and older syntax, so pdf.js runs on Safari/iOS versions the modern build
   // crashes on ("TypeError: undefined is not a function"). Paired with the legacy
