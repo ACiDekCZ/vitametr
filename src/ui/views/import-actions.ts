@@ -357,14 +357,23 @@ export async function runPdfImport(ctx: AppContext, file: File): Promise<void> {
   }
 }
 
-/** TEMP diagnostic: compact error label for the PDF-import toast. */
+declare const __BUILD_ID__: string;
+
+/** TEMP diagnostic: build tag + error (name/message/first stack frame) for the toast. */
 function pdfErrDetail(err: unknown): string {
+  const build = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev';
+  let body: string;
   if (err !== null && typeof err === 'object') {
     const name = (err as { name?: string }).name ?? 'Error';
     const message = (err as { message?: string }).message ?? '';
-    return message ? `${name}: ${message}` : name;
+    const stack = (err as { stack?: string }).stack;
+    const frame =
+      typeof stack === 'string' ? (stack.split('\n').find((l) => /\.js/.test(l))?.trim() ?? '') : '';
+    body = `${name}: ${message}${frame ? ` @ ${frame}` : ''}`;
+  } else {
+    body = String(err);
   }
-  return String(err);
+  return `[${build}] ${body}`;
 }
 
 /**

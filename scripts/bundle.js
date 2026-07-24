@@ -42,14 +42,16 @@ const devDefine = `--define:__DEV__=${dev ? 'true' : 'false'}`;
 // Network-first SW fetch strategy (dev + staging): always fetch fresh assets so
 // a redeploy is visible on the next open; production stays cache-first (offline).
 const swNetworkFirstDefine = `--define:__SW_NETWORK_FIRST__=${dev || staging ? 'true' : 'false'}`;
-const optimize = dev ? '--sourcemap' : '--minify';
+// Staging is left UNMINIFIED (sourcemap) too, so on-device errors show real
+// function names instead of a "near '…i of e…'" minified snippet.
+const optimize = dev || staging ? '--sourcemap' : '--minify';
 
 console.log(`Building bundle (${dev ? 'development' : 'production'})...`);
 // Code splitting keeps heavy, on-demand plugins (e.g. the PDF importer's
 // pdf.js dependency) out of the core bundle: a dynamic import() becomes a
 // separate chunk fetched only when that feature is first used.
 execSync(
-    `npx esbuild src/main.ts --bundle --splitting --format=esm --target=es2022 ${optimize} ${versionDefine} ${devDefine} --external:*.woff2 --outdir=dist --entry-names=main --chunk-names=chunks/[name]-[hash]`,
+    `npx esbuild src/main.ts --bundle --splitting --format=esm --target=es2022 ${optimize} ${versionDefine} ${buildIdDefine} ${devDefine} --external:*.woff2 --outdir=dist --entry-names=main --chunk-names=chunks/[name]-[hash]`,
     { stdio: 'inherit' },
 );
 
