@@ -342,38 +342,12 @@ export async function runPdfImport(ctx: AppContext, file: File): Promise<void> {
       renderImportPasswordPrompt(ctx, plugin, file, {
         requiredKey: 'import.pdfPasswordRequired',
         enterKey: 'import.filePassword',
-        onError: (err) => {
-          // TEMP (staging diagnosis): surface the real error on the password path too.
-          console.error('[pdf-import:pw]', err);
-          ctx.toast(`${ctx.t('settings.pdfError')} — ${pdfErrDetail(err)}`, 'error');
-        },
+        onError: () => ctx.toast(ctx.t('settings.pdfError'), 'error'),
       }, meta);
       return;
     }
-    // TEMP (staging diagnosis): surface the real error so we can see WHY pdf.js
-    // fails on iOS Safari. Revert once the root cause is found.
-    console.error('[pdf-import]', err);
-    ctx.toast(`${ctx.t('settings.pdfError')} — ${pdfErrDetail(err)}`, 'error');
+    ctx.toast(ctx.t('settings.pdfError'), 'error');
   }
-}
-
-declare const __BUILD_ID__: string;
-
-/** TEMP diagnostic: build tag + error (name/message/first stack frame) for the toast. */
-function pdfErrDetail(err: unknown): string {
-  const build = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev';
-  let body: string;
-  if (err !== null && typeof err === 'object') {
-    const name = (err as { name?: string }).name ?? 'Error';
-    const message = (err as { message?: string }).message ?? '';
-    const stack = (err as { stack?: string }).stack;
-    const frame =
-      typeof stack === 'string' ? (stack.split('\n').find((l) => /\.js/.test(l))?.trim() ?? '') : '';
-    body = `${name}: ${message}${frame ? ` @ ${frame}` : ''}`;
-  } else {
-    body = String(err);
-  }
-  return `[${build}] ${body}`;
 }
 
 /**

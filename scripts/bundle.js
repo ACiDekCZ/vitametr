@@ -42,9 +42,7 @@ const devDefine = `--define:__DEV__=${dev ? 'true' : 'false'}`;
 // Network-first SW fetch strategy (dev + staging): always fetch fresh assets so
 // a redeploy is visible on the next open; production stays cache-first (offline).
 const swNetworkFirstDefine = `--define:__SW_NETWORK_FIRST__=${dev || staging ? 'true' : 'false'}`;
-// Staging is left UNMINIFIED (sourcemap) too, so on-device errors show real
-// function names instead of a "near '…i of e…'" minified snippet.
-const optimize = dev || staging ? '--sourcemap' : '--minify';
+const optimize = dev ? '--sourcemap' : '--minify';
 
 console.log(`Building bundle (${dev ? 'development' : 'production'})...`);
 // Code splitting keeps heavy, on-demand plugins (e.g. the PDF importer's
