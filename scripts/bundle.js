@@ -63,7 +63,7 @@ execSync(
 
 // pdf.js worker, bundled as a classic worker for the (lazy) PDF import plugin.
 execSync(
-    `npx esbuild node_modules/pdfjs-dist/build/pdf.worker.mjs --bundle --format=iife --target=es2022 ${optimize} --outfile=dist/pdf.worker.js`,
+    `npx esbuild node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs --bundle --format=iife --target=es2022 ${optimize} --outfile=dist/pdf.worker.js`,
     { stdio: 'inherit' },
 );
 
