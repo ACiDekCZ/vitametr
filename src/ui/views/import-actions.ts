@@ -346,8 +346,21 @@ export async function runPdfImport(ctx: AppContext, file: File): Promise<void> {
       }, meta);
       return;
     }
-    ctx.toast(ctx.t('settings.pdfError'), 'error');
+    // TEMP (staging diagnosis): surface the real error so we can see WHY pdf.js
+    // fails on iOS Safari. Revert once the root cause is found.
+    console.error('[pdf-import]', err);
+    ctx.toast(`${ctx.t('settings.pdfError')} — ${pdfErrDetail(err)}`, 'error');
   }
+}
+
+/** TEMP diagnostic: compact error label for the PDF-import toast. */
+function pdfErrDetail(err: unknown): string {
+  if (err !== null && typeof err === 'object') {
+    const name = (err as { name?: string }).name ?? 'Error';
+    const message = (err as { message?: string }).message ?? '';
+    return message ? `${name}: ${message}` : name;
+  }
+  return String(err);
 }
 
 /**
