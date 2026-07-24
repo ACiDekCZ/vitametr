@@ -342,7 +342,11 @@ export async function runPdfImport(ctx: AppContext, file: File): Promise<void> {
       renderImportPasswordPrompt(ctx, plugin, file, {
         requiredKey: 'import.pdfPasswordRequired',
         enterKey: 'import.filePassword',
-        onError: () => ctx.toast(ctx.t('settings.pdfError'), 'error'),
+        onError: (err) => {
+          // TEMP (staging diagnosis): surface the real error on the password path too.
+          console.error('[pdf-import:pw]', err);
+          ctx.toast(`${ctx.t('settings.pdfError')} — ${pdfErrDetail(err)}`, 'error');
+        },
       }, meta);
       return;
     }

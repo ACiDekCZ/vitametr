@@ -41,6 +41,10 @@ const SHELL: readonly string[] = [
 ];
 
 self.addEventListener('install', (event) => {
+  // On staging (network-first) take over immediately, so a redeploy is live on
+  // the next open without waiting for every tab to close. Production keeps the
+  // controlled update (the page posts SKIP_WAITING on user action).
+  if (NETWORK_FIRST) void self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(SHELL as string[])),
   );
